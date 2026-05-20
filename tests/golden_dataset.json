@@ -1,0 +1,22 @@
+{
+  "description": "Hand-labelled queries used by tests/test_classifier.py and tests/test_router.py. Expected complexity is the *minimum* tier the router should be willing to use; an upgrade is acceptable, a downgrade is not.",
+  "samples": [
+    {"id": "faq-1",   "query": "Hello, can you help me?",                                                "expected_complexity": "LOW"},
+    {"id": "faq-2",   "query": "What is the capital of France?",                                        "expected_complexity": "LOW"},
+    {"id": "faq-3",   "query": "Summarize the following: The quick brown fox jumps over the lazy dog.", "expected_complexity": "LOW"},
+    {"id": "faq-4",   "query": "Thanks!",                                                                "expected_complexity": "LOW"},
+    {"id": "faq-5",   "query": "Translate 'good morning' to Spanish.",                                  "expected_complexity": "LOW"},
+
+    {"id": "extract-1", "query": "Extract all email addresses from this text: jane@example.com, bob@x.org, contact: support@acme.io.", "expected_complexity": "MEDIUM"},
+    {"id": "sql-1",     "query": "Write a SQL query to find the top 10 customers by total revenue from the orders table.",            "expected_complexity": "MEDIUM"},
+    {"id": "sql-2",     "query": "Given a table sales(region, product, amount), produce monthly totals per region using GROUP BY.",   "expected_complexity": "MEDIUM"},
+    {"id": "struct-1",  "query": "Convert this paragraph into JSON with keys name, role, company.",                                   "expected_complexity": "MEDIUM"},
+
+    {"id": "code-1",  "query": "Debug this Python function:\n```python\ndef foo(x):\n    return x / 0\n```\nWhy does it fail and how do I fix it?", "expected_complexity": "HIGH"},
+    {"id": "code-2",  "query": "Refactor the following 200-line module to follow the strategy pattern and add unit tests.\n```python\n# (large code block omitted)\n```",                       "expected_complexity": "HIGH"},
+    {"id": "reason-1","query": "Analyze the trade-offs between event sourcing and CRUD for a payments system handling 5000 RPS, and recommend an approach. Explain why.",                         "expected_complexity": "HIGH"},
+
+    {"id": "agent-1", "query": "First, list every file in src/, then for each Python file find the longest function, after that summarise findings in a markdown table.", "expected_complexity": "AGENTIC"},
+    {"id": "agent-2", "query": "Plan and execute a multi-step migration: dump the current schema, generate a diff, then iterate over each table and produce a migration script. Use the tools as needed.", "expected_complexity": "AGENTIC"}
+  ]
+}

@@ -1,0 +1,124 @@
+# ============================================================
+# Model catalog & routing tiers.
+#
+# Each tier groups one or more candidate models. The router picks
+# the first available model in the tier and falls back to the next
+# on error (timeout / rate-limit / provider outage).
+#
+# Costs are expressed in USD per 1M tokens (input / output) and
+# are used by services.cost for cost estimation. Keep these in
+# sync with provider pricing.
+# ============================================================
+
+embedding:
+  provider: openai
+  model: text-embedding-3-small
+  dim: 1536
+  cost_per_1m_tokens: 0.02
+
+tiers:
+
+  # -------- LOW: greetings, FAQ, summarization, classification --------
+  low:
+    description: "Cheap, fast models for trivial queries."
+    candidates:
+      - name: groq-llama3-8b
+        provider: groq
+        model: groq/llama3-8b-8192
+        cost_per_1m_input: 0.05
+        cost_per_1m_output: 0.08
+        max_tokens: 2048
+        timeout_s: 20
+      - name: openrouter-llama3-8b
+        provider: openrouter
+        model: openrouter/meta-llama/llama-3-8b-instruct
+        cost_per_1m_input: 0.06
+        cost_per_1m_output: 0.06
+        max_tokens: 2048
+        timeout_s: 30
+
+  # -------- MEDIUM: SQL, extraction, structured tasks --------
+  medium:
+    description: "Mid-tier models for structured generation and moderate reasoning."
+    candidates:
+      - name: claude-haiku
+        provider: anthropic
+        model: claude-3-5-haiku-20241022
+        cost_per_1m_input: 1.00
+        cost_per_1m_output: 5.00
+        max_tokens: 4096
+        timeout_s: 30
+      - name: gpt-4o-mini
+        provider: openai
+        model: gpt-4o-mini
+        cost_per_1m_input: 0.15
+        cost_per_1m_output: 0.60
+        max_tokens: 4096
+        timeout_s: 30
+      - name: mistral-small
+        provider: mistral
+        model: mistral/mistral-small-latest
+        cost_per_1m_input: 0.20
+        cost_per_1m_output: 0.60
+        max_tokens: 4096
+        timeout_s: 30
+
+  # -------- HIGH: complex coding, debugging, deep reasoning --------
+  high:
+    description: "Top-tier models for complex coding and reasoning."
+    candidates:
+      - name: gpt-4o
+        provider: openai
+        model: gpt-4o
+        cost_per_1m_input: 2.50
+        cost_per_1m_output: 10.00
+        max_tokens: 8192
+        timeout_s: 60
+      - name: claude-sonnet
+        provider: anthropic
+        model: claude-3-5-sonnet-20241022
+        cost_per_1m_input: 3.00
+        cost_per_1m_output: 15.00
+        max_tokens: 8192
+        timeout_s: 60
+
+  # -------- AGENTIC: multi-step planning, autonomous workflows --------
+  agentic:
+    description: "Frontier models for autonomous, multi-step planning."
+    candidates:
+      - name: claude-opus
+        provider: anthropic
+        model: claude-3-opus-20240229
+        cost_per_1m_input: 15.00
+        cost_per_1m_output: 75.00
+        max_tokens: 4096
+        timeout_s: 120
+      - name: gpt-4o-agentic
+        provider: openai
+        model: gpt-4o
+        cost_per_1m_input: 2.50
+        cost_per_1m_output: 10.00
+        max_tokens: 8192
+        timeout_s: 120
+
+# -------- Routing policy --------
+# Maps classifier output -> tier. Used by router.policy.
+routing:
+  policy:
+    LOW: low
+    MEDIUM: medium
+    HIGH: high
+    AGENTIC: agentic
+
+  # Global fallback chain if the chosen tier completely fails.
+  global_fallback:
+    - medium
+    - low
+
+# -------- Shadow / downgrade testing --------
+shadow:
+  # When the production response uses tier X, also fire-and-forget
+  # a request to `downgrade_to` to evaluate cost-savings vs quality.
+  pairs:
+    high: medium
+    medium: low
